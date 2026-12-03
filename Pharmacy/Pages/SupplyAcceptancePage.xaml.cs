@@ -274,11 +274,9 @@ namespace Pharmacy.Pages
                         "Эта поставка уже была принята!");
                 }
 
-                Pharmacies pharmacy =
-                    PharmacyCB.SelectedItem as Pharmacies;
+                Pharmacies pharmacy = PharmacyCB.SelectedItem as Pharmacies;
 
-                if (pharmacy == null ||
-                    pharmacy.ID != supply.PharmaciesID)
+                if (pharmacy == null || pharmacy.ID != supply.PharmaciesID)
                 {
                     throw new Exception(
                         "Поставка не относится к выбранной аптеке!");

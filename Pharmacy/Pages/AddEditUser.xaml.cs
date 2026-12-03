@@ -40,6 +40,8 @@ namespace Pharmacy.Pages
                 RoleCB.SelectedItem = currentuser.Roles;
 
             }
+            BirthDP.DisplayDateEnd = DateTime.Today;
+
         }
 
         private void SaveBtn_Click(object sender, RoutedEventArgs e)
@@ -92,6 +94,18 @@ namespace Pharmacy.Pages
         private void BackBtn_Click(object sender, RoutedEventArgs e)
         {
             NavigationService.GoBack();
+        }
+
+        private void FIOBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            foreach (char c in e.Text)
+            {
+                if (!char.IsLetter(c) && c != ' ' && c != '-')
+                {
+                    e.Handled = true;
+                    return;
+                }
+            }
         }
     }
 }

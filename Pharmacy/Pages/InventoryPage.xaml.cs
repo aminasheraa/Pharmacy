@@ -15,13 +15,8 @@ namespace Pharmacy.Pages
         {
             InitializeComponent();
 
-            // Получаем только аптеки, которыми руководит текущий пользователь
-            var pharmacies = Core.Context.UserPharmacy
-                .Where(up => up.UserID == Core.CurrentUser.ID)
-                .Select(up => up.Pharmacies)
-                .Where(p => p != null)
-                .ToList();
-
+            var pharmacies = Core.Context.UserPharmacy.Where(up => up.UserID == Core.CurrentUser.ID).Select(up => up.Pharmacies)
+            .Where(p => p != null).ToList();
             PharmacyCB.ItemsSource = pharmacies;
 
             if (PharmacyCB.Items.Count > 0)
@@ -33,11 +28,7 @@ namespace Pharmacy.Pages
                 InventoryDG.ItemsSource = null;
                 HistoryDG.ItemsSource = null;
 
-                MessageBox.Show(
-                    "За вами не закреплено ни одной аптеки.",
-                    "Информация",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                MessageBox.Show("За вами не закреплено ни одной аптеки.", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             LoadHistory();
         }
@@ -66,13 +57,11 @@ namespace Pharmacy.Pages
 
             var acceptedDetails = Core.Context.ProductsSupply.Where(ps => receivedSupplyIds.Contains(ps.SupplyID)).ToList();
 
-            var acceptanceDifferences = acceptedDetails
-                .GroupBy(ps => ps.ProductID)
-                .ToDictionary(
-                    g => g.Key,
-                    g => g.Sum(ps =>
-                        (ps.AcceptedCount ?? ps.Count) - ps.Count)
-                );
+            var acceptanceDifferences = acceptedDetails.GroupBy(ps => ps.ProductID)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Sum(ps => (ps.AcceptedCount ?? ps.Count) - ps.Count)
+            );
 
             var products = Core.Context.Products.ToList();
 
@@ -97,7 +86,7 @@ namespace Pharmacy.Pages
                     ProductName = product.Name,
 
                     ExpectedCount = count,
-                    ActualCount = count,
+                    ActualCount = count + difference,
 
                     Difference = difference,
 
@@ -113,8 +102,7 @@ namespace Pharmacy.Pages
 
         private void UpdateSummary()
         {
-            int differences = inventoryRows.Count(
-                p => p.Difference != 0);
+            int differences = inventoryRows.Count(p => p.Difference != 0);
 
             SummaryTB.Text = "Товаров: " + inventoryRows.Count + "; расхождений при приёмке: " + differences;
         }

@@ -60,11 +60,6 @@ namespace Pharmacy.Pages
                 NavigationService.GoBack();
         }
 
-        private void GiveOrderBtn_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
         private void ReturnOrderBtn_Click(object sender, RoutedEventArgs e)
         {
             OnlineOrder order = Core.Context.OnlineOrder
@@ -87,12 +82,36 @@ namespace Pharmacy.Pages
 
         private void GiveBtn_Click(object sender, RoutedEventArgs e)
         {
+            OnlineOrder order = Core.Context.OnlineOrder.FirstOrDefault(o => o.ID == orderId);
 
-            Core.Context.OnlineOrder.Where(o => o.StatusID == 5);
+            if (order == null)
+            {
+                MessageBox.Show("Заказ не найден!");
+                return;
+            }
+
+            if (order.StatusID == 5)
+            {
+                MessageBox.Show("Этот заказ уже выдан!");
+                return;
+            }
+
+            if (MessageBox.Show("Вы действительно хотите выдать заказ №" + order.ID + "?", "Подтверждение выдачи", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+
+            order.StatusID = 5;
 
             Core.Context.SaveChanges();
 
-            StatusTB.Text += "Выдан";
+            StatusTB.Text = "Статус: " + order.Status.Name;
+
+            MessageBox.Show("Заказ успешно выдан!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+
+            GiveBtn.IsEnabled = false;
+
         }
     }
 }
